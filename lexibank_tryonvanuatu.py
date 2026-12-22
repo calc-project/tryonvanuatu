@@ -1,26 +1,26 @@
+import csv
+import dataclasses
 import pathlib
-import attr
+import re
+import xml
+
 from clldutils.misc import slug
 from pylexibank import Dataset as BaseDataset
 from pylexibank import progressbar as pb
 from pylexibank import Language, Concept, Lexeme, FormSpec
-from csv import DictReader
+from csvw.dsv import UnicodeWriter, reader
 
-import xml
-import codecs
-import re
-
+ZENODO_MEDIA_DOI = '10.5281/zenodo.25525363'
 RECREATE_CONCEPTS = False
 RECREATE_LANGUAGES = False
 VALIDATE = False
+ZENODO_MEDIA_URL = f"https://zenodo.org/records/{ZENODO_MEDIA_DOI.split('.')[-1]}/files/tvl.zip"
 
 def extract_table(fname):
     """
     Extract table from Transkribus annotation.
     """
-
-    with codecs.open(fname, "r", "utf-8") as f:
-        page = xml.dom.minidom.parseString(f.read())
+    page = xml.dom.minidom.parseString(fname.read_text(encoding='utf8'))
 
     # parse footnotes
     footnotes = {}
@@ -148,31 +148,33 @@ def get_alternations(value):
     return values
 
 
-@attr.s
+@dataclasses.dataclass
 class CustomLanguage(Language):
-    Locality = attr.ib(default=None)
-    Comment = attr.ib(default=None)
-    Number = attr.ib(default=None)
-    Region = attr.ib(default=None)
-    FullName = attr.ib(default=None)
-    Collector = attr.ib(default=None)
-    SubFamily = attr.ib(default=None)
-    Group = attr.ib(default=None)
-    SubGroup = attr.ib(default=None)
+    Locality: str | None = None
+    Comment: str | None = None
+    Number: str | None = None
+    Region: str | None = None
+    FullName: str | None = None
+    Collector: str | None = None
+    SubFamily: str | None = None
+    Group: str | None = None
+    SubGroup: str | None = None
 
 
-@attr.s
+@dataclasses.dataclass
 class CustomConcept(Concept):
-    Number = attr.ib(default=None)
-    Footnote = attr.ib(default=None)
+    Number: str | None = None
+    Footnote: str | None = None
 
 
-@attr.s
+@dataclasses.dataclass
 class CustomLexeme(Lexeme):
-    Page = attr.ib(default=None)
-    Image = attr.ib(default=None)
-    Coordinates = attr.ib(default=None)
-    Footnote = attr.ib(default=None)
+    Page: str | None = None
+    Image: str | None = dataclasses.field(
+        default=None, 
+        metadata={'propertyUrl': 'http://cldf.clld.org/v1.0/terms.rdf#mediaReference'})
+    Coordinates: str | None = None
+    Footnote: str | None = None
 
 
 class Dataset(BaseDataset):
@@ -231,17 +233,15 @@ class Dataset(BaseDataset):
 
 
         if RECREATE_CONCEPTS:
-            with codecs.open(self.etc_dir / "concepts.tsv", "w", "utf-8") as f:
-                f.write("NUMBER\tENGLISH\n")
+            with UnicodeWriter(self.etc_dir / "concepts.tsv", delimiter='\t') as f:
+                f.writerow(["NUMBER", "ENGLISH"])
                 visited = set()
                 for row in concepts:
                     try:
                         number, concept = get_concept(row)
-                        if (number, concept) in visited:
-                            pass
-                        else:
+                        if (number, concept) not in visited:
                             visited.add((number, concept))
-                            f.write(number + "\t" + concept + "\n")
+                            f.writerow([number, concept])
                     except ValueError:
                         args.log.warning(f"Problem with parsing concept: {row}")
 
@@ -255,54 +255,46 @@ class Dataset(BaseDataset):
                 except ValueError:
                     args.log.warning(f"Problem with parsing language: {row}")
 
-            with codecs.open(self.raw_dir / "languages.tsv", "w", "utf-8") as f:
-                f.write("ID\tNumber\tName\tRegion\n")
+            with UnicodeWriter(self.etc_dir / "languages.tsv", delimiter='\t') as f:
+                f.writerow(["ID", "Number", "Name", "Region"])
                 for number, name, region in language_triples:
-                    f.write(slug(name) + "\t" + number + "\t" + name + "\t" + region + "\n")
+                    f.writerow([slug(name), number, name, region])
 
             args.log.info("wrote concepts and languages")
 
         
-        with codecs.open(self.raw_dir / "data.tsv", "w", "utf-8") as f:
-            f.write("\t".join(
-                ["LanguageInSource",
-                 "LanguageNumber",
-                 "Language",
-                 "Region",
-                 "ConceptInSource",
-                 "ConceptNumber",
-                 "Concept",
-                 "Value",
-                 "Page",
-                 "Image",
-                 "Coordinates",
-                 "Footnote"
-                 ]
-                ) + "\n")
-            for row in data:
-                f.write("\t".join(row) + "\n")
+        with UnicodeWriter(self.raw_dir / "data.tsv", delimiter='\t') as f:
+            f.writerow([
+                "LanguageInSource",
+                "LanguageNumber",
+                "Language",
+                "Region",
+                "ConceptInSource",
+                "ConceptNumber",
+                "Concept",
+                "Value",
+                "Page",
+                "Image",
+                "Coordinates",
+                "Footnote"
+            ])
+            f.writerows(data)
         args.log.info("wrote data")
 
-        with codecs.open(self.etc_dir / "lexemes.tsv", "w", "utf-8") as f:
-            f.write("LEXEME\tREPLACEMENT\n")
-            for row in custom_lexemes:
-                f.write("\t".join(row) + "\n")
+        with UnicodeWriter(self.etc_dir / "lexemes.tsv", delimiter='\t') as f:
+            f.writerow(["LEXEME", "REPLACEMENT"])
+            f.writerows(custom_lexemes)
 
         if VALIDATE:
             # collect concepts
-            concepts = set()
-            with open(self.etc_dir / "concepts.tsv") as f:
-                reader = DictReader(f, delimiter="\t")
-                for row in reader:
-                    concepts.add((row["NUMBER"], row["ENGLISH"]))
+            concepts = {
+                (row["NUMBER"], row["ENGLISH"]) for row in 
+                reader(self.etc_dir / "concepts.tsv", dicts=True, delimiter='\t')}
 
             # collect languages
-            languages = set()
-            with open(self.etc_dir / "languages.tsv") as f:
-                reader = DictReader(f, delimiter="\t")
-                for row in reader:
-                    group = row["Region"] or ""
-                    languages.add((row["Number"], row["Name"], group))
+            languages = {
+                (row["Number"], row["Name"]) for row in 
+                reader(self.etc_dir / "languages.tsv", dicts=True, delimiter='\t')}
 
             visited_issues = set()
             for row in data:
@@ -333,6 +325,9 @@ class Dataset(BaseDataset):
 
 
     def cmd_makecldf(self, args):
+        args.writer.cldf.add_component('MediaTable')
+        args.writer.cldf.properties['dc:hasPart'] = f"https://doi.org/{ZENODO_MEDIA_DOI}"
+
         # add bib
         args.writer.add_sources()
         args.log.info("added sources")
@@ -367,11 +362,19 @@ class Dataset(BaseDataset):
             "data.tsv", delimiter="\t", dicts=True
         )
         # add data
+        media_ids = set()
         for entry in pb(data, desc="cldfify", total=len(data)):
             if entry["ConceptNumber"] in concepts and entry["LanguageNumber"] in languages:
                 language = languages[entry["LanguageNumber"]]
                 concept = concepts[entry["ConceptNumber"]]
                 value = entry["Value"]
+                if entry['Image'] not in media_ids:
+                    args.writer.objects['MediaTable'].append(dict(
+                        ID=entry['Image'].replace('.jpg', ''),
+                        Download_URL=ZENODO_MEDIA_URL,
+                        Path_In_Zip=entry["Image"],
+                        Media_Type='image/jpeg'))
+                    media_ids.add(entry['Image'])
                 if (value, language, concept) in corrections:
                     # TODO replacement for slashed forms
                     replacement, comment = corrections[(value, language, concept)]
@@ -384,7 +387,7 @@ class Dataset(BaseDataset):
                         Source="Tryon1976",
                         Footnote=entry["Footnote"],
                         Page=entry["Page"],
-                        Image=entry["Image"],
+                        Image=entry["Image"].replace('.jpg', ''),
                         Coordinates=entry["Coordinates"]
                     )
                 else:
@@ -395,6 +398,6 @@ class Dataset(BaseDataset):
                         Source="Tryon1976",
                         Footnote=entry["Footnote"],
                         Page=entry["Page"],
-                        Image=entry["Image"],
+                        Image=entry["Image"].replace('.jpg', ''),
                         Coordinates=entry["Coordinates"]
                     )
