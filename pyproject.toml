@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "lexibank_tryonvanuatu"
+license-files = ["LICENSE"]
+dependencies = [
+    "cldfbench[glottolog]",
+    "pylexibank>=4.0.0",
+]
+dynamic = ["version"]
+
+[project.optional-dependencies]
+test = ["pytest-cldf"]
+
+[project.entry-points."cldfbench.dataset"]
+kalamang = "lexibank_tryonvanuatu:Dataset"
+
+[tool.setuptools]
+py-modules = ["lexibank_tryonvanuatu"]
+include-package-data = true
+
+[tool.pytest.ini_options]
+testpaths = ["test.py"]
+addopts = "--cldf-metadata=cldf/cldf-metadata.json"
