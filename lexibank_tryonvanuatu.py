@@ -10,10 +10,11 @@ from pylexibank import progressbar as pb
 from pylexibank import Language, Concept, Lexeme, FormSpec
 from csvw.dsv import UnicodeWriter, reader
 
-ZENODO_MEDIA_DOI = '...123'
+ZENODO_MEDIA_DOI = '10.5281/zenodo.25525363'
 RECREATE_CONCEPTS = False
 RECREATE_LANGUAGES = False
 VALIDATE = False
+ZENODO_MEDIA_URL = f"https://zenodo.org/records/{ZENODO_MEDIA_DOI.split('.')[-1]}/files/tvl.zip"
 
 def extract_table(fname):
     """
@@ -325,7 +326,7 @@ class Dataset(BaseDataset):
 
     def cmd_makecldf(self, args):
         args.writer.cldf.add_component('MediaTable')
-        args.writer.cldf.properties['dc:hasPart'] = ZENODO_MEDIA_DOI
+        args.writer.cldf.properties['dc:hasPart'] = f"https://doi.org/{ZENODO_MEDIA_DOI}"
 
         # add bib
         args.writer.add_sources()
@@ -370,7 +371,7 @@ class Dataset(BaseDataset):
                 if entry['Image'] not in media_ids:
                     args.writer.objects['MediaTable'].append(dict(
                         ID=entry['Image'].replace('.jpg', ''),
-                        Download_URL=f'https://zenodo.org/...{ZENODO_MEDIA_DOI.split(".")[-1]}',
+                        Download_URL=ZENODO_MEDIA_URL,
                         Path_In_Zip=entry["Image"],
                         Media_Type='image/jpeg'))
                     media_ids.add(entry['Image'])

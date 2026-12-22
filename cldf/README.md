@@ -10,10 +10,11 @@ property | value
  --- | ---
 [dc:bibliographicCitation](http://purl.org/dc/terms/bibliographicCitation) | Tryon, D. T. (1976): New Hebrides languages: An internal classification. Canberra: Australian National University.
 [dc:conformsTo](http://purl.org/dc/terms/conformsTo) | [CLDF Wordlist](http://cldf.clld.org/v1.0/terms.rdf#Wordlist)
+[dc:hasPart](http://purl.org/dc/terms/hasPart) | https://doi.org/10.5281/zenodo.25525363
 [dc:identifier](http://purl.org/dc/terms/identifier) | https://doi.org/10.15144/PL-C50
 [dc:license](http://purl.org/dc/terms/license) | https://creativecommons.org/licenses/by/4.0/
 [dcat:accessURL](http://www.w3.org/ns/dcat#accessURL) | https://github.com/calc-project/tryonvanuatu
-[prov:wasDerivedFrom](http://www.w3.org/ns/prov#wasDerivedFrom) | <ol><li><a href="https://github.com/calc-project/tryonvanuatu/tree/v1.0">calc-project/tryonvanuatu  v1.0</a></li><li><a href="https://github.com/glottolog/glottolog/tree/2660d1da753">Glottolog  v5.4-10-g2660d1da753</a></li><li><a href="https://github.com/concepticon/concepticon-data/tree/v3.5.0">Concepticon  v3.5.0</a></li><li><a href="https://github.com/cldf-clts/clts/tree/c37da7b">CLTS  v2.3.1-1-gc37da7b</a></li></ol>
+[prov:wasDerivedFrom](http://www.w3.org/ns/prov#wasDerivedFrom) | <ol><li><a href="https://github.com/calc-project/tryonvanuatu/tree/42e868c">calc-project/tryonvanuatu  v1.0-1-g42e868c</a></li><li><a href="https://github.com/glottolog/glottolog/tree/2660d1da753">Glottolog  v5.4-10-g2660d1da753</a></li><li><a href="https://github.com/concepticon/concepticon-data/tree/v3.5.0">Concepticon  v3.5.0</a></li><li><a href="https://github.com/cldf-clts/clts/tree/c37da7b">CLTS  v2.3.1-1-gc37da7b</a></li></ol>
 [prov:wasGeneratedBy](http://www.w3.org/ns/prov#wasGeneratedBy) | <ol><li><strong>lingpy-rcParams</strong>: <a href="./lingpy-rcParams.json">lingpy-rcParams.json</a></li><li><strong>python</strong>: 3.12.3</li><li><strong>python-packages</strong>: <a href="./requirements.txt">requirements.txt</a></li></ol>
 [rdf:ID](http://www.w3.org/1999/02/22-rdf-syntax-ns#ID) | tryonvanuatu
 [rdf:type](http://www.w3.org/1999/02/22-rdf-syntax-ns#type) | http://www.w3.org/ns/dcat#Distribution

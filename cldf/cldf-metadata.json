@@ -3,6 +3,7 @@
     "aboutUrl": null,
     "dc:bibliographicCitation": "Tryon, D. T. (1976): New Hebrides languages: An internal classification. Canberra: Australian National University.",
     "dc:conformsTo": "http://cldf.clld.org/v1.0/terms.rdf#Wordlist",
+    "dc:hasPart": "https://doi.org/10.5281/zenodo.25525363",
     "dc:identifier": "https://doi.org/10.15144/PL-C50",
     "dc:license": "https://creativecommons.org/licenses/by/4.0/",
     "dc:source": "sources.bib",
@@ -12,7 +13,7 @@
         {
             "rdf:about": "https://github.com/calc-project/tryonvanuatu",
             "rdf:type": "prov:Entity",
-            "dc:created": "v1.0",
+            "dc:created": "v1.0-1-g42e868c",
             "dc:title": "Repository"
         },
         {
